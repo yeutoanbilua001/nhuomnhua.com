@@ -28,7 +28,7 @@ let K=null,D=[],G=[],Gk=[],cu=[],ban=false,may=0;
 const nen=s=>s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,''),bo=s=>s.normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
 const DUNG=new Set('là và của có không ko được dc cho với thì mà ở này đó kia một các những cái con gì sao nào ai tao mày tui mình dì nhuôm ơi hả vậy zậy nhé nha đi rồi đã đang sẽ bị ra vào lên xuống nói hỏi biết về theo như nếu khi trong ngoài trên dưới tại vì do nên phải bài viết quán bựa trung tướng nghĩ thấy'.split(' '));
 async function mo(){const g=async f=>{const r=await fetch('bua/'+f);if(!r.ok)throw Error(r.status);return r.json()};
- const k=await g('bai.json');let x=0;const p=await Promise.all(Array.from({length:k.so},(_,i)=>g(`d${i}.json`).then(r=>{$('tt').textContent=`Đang mở kho bài ${++x}/${k.so}…`;return r})));
+ g('dinh.json').then(x=>DINH=new Set(x.map(thanh))).catch(()=>{});const k=await g('bai.json');let x=0;const p=await Promise.all(Array.from({length:k.so},(_,i)=>g(`d${i}.json`).then(r=>{$('tt').textContent=`Đang mở kho bài ${++x}/${k.so}…`;return r})));
  D=p.flat();G=D.map(d=>nen(k.bai[d[0]][0]+' '+d[1]));Gk=G.map(bo);K=k;$('tt').textContent=`Kho có ${k.bai.length} bài của ${k.tac_gia}, 2008 đến nay.`}
 // chữ thường gặp -> chữ Trung Tướng hay xài
 const DONG=[[/tiền (số|ảo|mã hoá|điện tử)|\bcoin\b|crypto/i,'bitcoin xèng mạng'],[/bắc triều tiên|triều tiên/i,'bắc hàn'],[/trung quốc/i,'khựa'],[/nước mỹ|người mỹ|hoa kỳ/i,'mẽo'],[/học (ở|tại) nhà|homeschool/i,'homeschool giáo dục'],[/người việt/i,'người lừa']];
@@ -37,6 +37,10 @@ function tim(h){if(!K)return[];for(const[r,t]of DONG)if(r.test(h))h=h.replace(r,
  const S=new Float64Array(D.length),P=new Float64Array(D.length);let tong=0;for(const[t,g]of F){const n=[];let df=0;for(let i=0;i<kho.length;i++){let p=kho[i].indexOf(t),m=0;while(p>=0&&m<4){m++;p=kho[i].indexOf(t,p+t.length)}if(m){df++;n.push([i,m])}}
   const v=g*Math.log((kho.length+1)/(df+1));if(v<=0||!df)continue;const chinh=g>=1&&g!==.7;if(chinh)tong+=v;for(const[i,m]of n){S[i]+=v*(m/(m+1.2))*2;if(chinh)P[i]+=v}}
  const r=[...S.keys()].filter(i=>S[i]>5&&P[i]>tong*.34).sort((a,b)=>S[b]-S[a]),o=[],co=new Set();for(const i of r){if(S[i]<S[r[0]]*.5||o.length>3)break;if(!co.has(D[i][0])){co.add(D[i][0]);o.push(i)}}return o}
+// ---- viết dính theo bảng từ rút ra từ chính bài của Trung Tướng
+let DINH=new Set;const thanh=s=>s.normalize('NFC').toLowerCase().replace(/(oá|oà|oả|oã|oạ|oé|oè|oẻ|oẽ|oẹ|uý|uỳ|uỷ|uỹ|uỵ)(?=\s|$)/g,x=>({oá:'óa',oà:'òa',oả:'ỏa',oã:'õa',oạ:'ọa',oé:'óe',oè:'òe',oẻ:'ỏe',oẽ:'õe',oẹ:'ọe',uý:'úy',uỳ:'ùy',uỷ:'ủy',uỹ:'ũy',uỵ:'ụy'})[x]);
+const hoaDau=s=>s[0]!==s[0].toLowerCase();
+function dinh(t){return DINH.size?t.split(/("[^"\n]*"|“[^”\n]*”)/).map((d,i)=>{if(i%2)return d;const w=d.normalize('NFC').split(/( |(?=[^\p{L} ])|(?<=[^\p{L} ]))/u);let r='';for(let j=0;j<w.length;j++){const a=w[j],b=w[j+2];if(a&&b&&w[j+1]===' '&&/^\p{L}+$/u.test(a)&&/^\p{L}+$/u.test(b)&&!hoaDau(b)&&DINH.has(thanh(a+' '+b))){r+=a+b;j+=2}else r+=a??''}return r}).join(''):t}
 // ---- vẽ
 const them=(c,t)=>{const e=document.createElement('div');e.className='m '+c;e.textContent=t;$('log').append(e);return e},cuon=()=>$('log').scrollTop=1e9;
 function trich(o,mo){if(!o.length)return;const d=document.createElement('details');d.open=mo;const s=document.createElement('summary');s.textContent=`${o.length} đoạn nguyên văn của ${K.tac_gia}`;d.append(s);
@@ -46,10 +50,10 @@ async function hoi(h){if(ban||!h)return;ban=true;$('gui').disabled=true;$('go').
  try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({hoi:h,trich:o,cu:cu.slice(-4),may})});
   if(!r.ok){loi=(await r.json().catch(()=>({}))).loi||'ai'}else{const con=r.headers.get('x-con');if(con!==null)$('ch').textContent=`Nhuôm còn ${con} câu hôm nay.`;
    const R=r.body.getReader(),dc=new TextDecoder();let b='';const an=l=>{if(!l.startsWith('data:'))return;const x=l.slice(5).trim();if(!x||x==='[DONE]')return;try{const j=JSON.parse(x),c=j.choices?.[0]?.delta?.content??(j.choices?j.choices[0]?.text:j.response);if(typeof c==='string')t+=c}catch{}};
-   for(;;){const{done,value}=await R.read();b+=done?dc.decode():dc.decode(value,{stream:true});const l=b.split('\n');b=done?'':l.pop();l.forEach(an);if(t){e.textContent=t.replace(/\*\*/g,'').trimStart();const L=$('log');if(L.scrollHeight-L.scrollTop-L.clientHeight<160)cuon()}if(done)break}
+   for(;;){const{done,value}=await R.read();b+=done?dc.decode():dc.decode(value,{stream:true});const l=b.split('\n');b=done?'':l.pop();l.forEach(an);if(t){e.textContent=dinh(t.replace(/\*\*/g,'').trimStart());const L=$('log');if(L.scrollHeight-L.scrollTop-L.clientHeight<160)cuon()}if(done)break}
    if(!t.trim())loi='ai'}}
  catch{loi=t?'dut':'mang'}
- if(loi&&!t){e.textContent=(LOI[loi]||'Dì đang bị nghẹn, chưa trả lời được. Nhuôm thử lại sau chút nha.')+(o.length?' Trong lúc chờ, đọc mấy đoạn này đỡ:':'')}else cu.push({ai:0,chu:h},{ai:1,chu:t});
+ if(loi&&!t){e.textContent=(LOI[loi]||'Dì đang bị nghẹn, chưa trả lời được. Nhuôm thử lại sau chút nha.')+(o.length?' Trong lúc chờ, đọc mấy đoạn này đỡ:':'')}else cu.push({ai:0,chu:h},{ai:1,chu:dinh(t)});
  trich(o,!!loi);ban=false;$('gui').disabled=false;cuon()}
 $('f').onsubmit=e=>{e.preventDefault();const h=$('q').value.trim();if(!h||ban)return;$('q').value='';$('q').style.height='';hoi(h)};
 $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('f').requestSubmit()}};$('q').oninput=e=>{e.target.style.height='48px';e.target.style.height=Math.min(140,e.target.scrollHeight)+'px'};
@@ -60,6 +64,6 @@ $('nh').onclick=()=>{if(!au){au=new Audio();au.volume=.5;au.onended=bai;bi=Math.
 // Mở chat.html?thu để so hai bộ não AI
 if(location.search.includes('thu')){const s=document.createElement('select');s.setAttribute('aria-label','Bộ não');s.innerHTML='<option value="0">Gemma 4</option><option value="1">SEA-LION</option>';s.onchange=()=>{may=+s.value;cu=[]};$('ft').append(s)}
 mo().catch(()=>$('tt').textContent='Chưa mở được kho bài, Dì vẫn trả lời được nhưng không có trích dẫn.');
-window.__tim=h=>tim(h).map(i=>K.bai[D[i][0]][0]+' | '+D[i][1].slice(0,110).replace(/\n/g,' '));
+window.__dinh=dinh;window.__tim=h=>tim(h).map(i=>K.bai[D[i][0]][0]+' | '+D[i][1].slice(0,110).replace(/\n/g,' '));
 }
 </script></body></html>

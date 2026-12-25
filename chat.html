@@ -30,7 +30,7 @@ let K=null,D=[],G=[],Gk=[],cu=[],ban=false,may=0;
 const nen=s=>s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'').replace(/[đz]/g,'d'),bo=s=>s.normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
 const DUNG=new Set('là và của có không ko được dc cho với thì mà ở này đó kia một các những cái con gì sao nào ai tao mày tui mình dì nhuôm ơi hả vậy zậy nhé nha đi rồi đã đang sẽ bị ra vào lên xuống nói hỏi biết về theo như nếu khi trong ngoài trên dưới tại vì do nên phải bài viết quán bựa trung tướng nghĩ thấy'.split(' '));
 async function mo(){const g=async f=>{const r=await fetch('kho3/'+f);if(!r.ok)throw Error(r.status);return r.json()};
- g('dinh.json').then(x=>DINH=new Set(x.map(thanh))).catch(()=>{});const k=await g('bai.json');let x=0;D=Array(k.doan).fill(0);G=Array(k.doan).fill('');Gk=Array(k.doan).fill('');K=k;
+ fetch('dinh2.json').then(r=>r.json()).then(x=>DINH=new Set(x.map(thanh))).catch(()=>{});const k=await g('bai.json');let x=0;D=Array(k.doan).fill(0);G=Array(k.doan).fill('');Gk=Array(k.doan).fill('');K=k;
  const nap=async i=>{const r=await g(`d${i}.json`);r.forEach((d,j)=>{const n=i*k.moi+j;D[n]=d;G[n]=nen((d[2]?'':k.bai[d[0]][0]+' ')+d[1]);Gk[n]=bo(G[n])});$('tt').textContent=++x<k.so?`Đang mở kho ${x}/${k.so}, hỏi được rồi đó…`:`Kho có ${k.so_bai} bài và ${k.so_com.toLocaleString('vi')} còm của ${k.tac_gia}, 2008 đến nay.`};
  const t=[...Array(k.so).keys()];await Promise.all([1,2,3,4].map(async()=>{while(t.length)await nap(t.shift())}))}
 // chữ thường gặp -> chữ Trung Tướng hay xài

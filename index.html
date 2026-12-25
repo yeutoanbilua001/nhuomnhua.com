@@ -370,13 +370,13 @@ body.playing .art-ring { opacity: 0.6; }
 }
 
 /* ── Menu ───────────────────────────────────────────────── */
-.menu { position:fixed; top:16px; right:22px; z-index:5; }
+.menu { position:fixed; top:16px; right:22px; z-index:5; display:grid; gap:6px; text-align:center; }
 .menu a { display:block; padding:9px 16px; border-radius:20px; background:var(--s2); color:var(--text); text-decoration:none; font-size:15px; }
 .menu a:hover { color:var(--gold); }
 </style>
 </head>
 <body>
-<nav class="menu" aria-label="Trang"><a href="coin.html">Coin</a></nav>
+<nav class="menu" aria-label="Trang"><a href="coin.html">Coin</a><a href="chat.html">Chat</a></nav>
 
 <div class="bg" id="bg"></div>
 <div class="bg-overlay"></div>

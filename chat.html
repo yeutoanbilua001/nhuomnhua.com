@@ -46,14 +46,14 @@ const them=(c,t)=>{const e=document.createElement('div');e.className='m '+c;e.te
 function trich(o,mo){if(!o.length)return;const d=document.createElement('details');d.open=mo;const s=document.createElement('summary');s.textContent=`${o.length} đoạn nguyên văn của ${K.tac_gia}`;d.append(s);
  for(const i of o){const[b,t]=D[i],[ten,ngay,link]=K.bai[b],q=document.createElement('blockquote'),c=document.createElement('cite'),a=document.createElement('a');q.textContent=t;a.textContent=ten;a.href=/^https:\/\//.test(link)?link:'#';a.target='_blank';a.rel='noopener';c.append(`${K.tac_gia}, `,a,`, ${ngay.split('-').reverse().join('/')}`);q.append(c);d.append(q)}$('log').append(d)}
 const LOI={het_luot:'Hôm nay Nhuôm hỏi hết lượt rồi, mai quay lại nha.',het_ngay:'Hôm nay Dì hết hơi rồi hehe, 7 giờ sáng mai có lại.'};
-async function hoi(h){if(ban||!h)return;ban=true;$('gui').disabled=true;$('go').hidden=true;them('n',h);const o=tim(h),e=them('d','…');cuon();let t='',loi='';
+async function hoi(h){if(ban||!h)return;ban=true;$('gui').disabled=true;$('go').hidden=true;them('n',h);let o=tim(h);const e=them('d','…');cuon();let t='',loi='';
  try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({hoi:h,trich:o,cu:cu.slice(-4),may})});
-  if(!r.ok){loi=(await r.json().catch(()=>({}))).loi||'ai'}else{const con=r.headers.get('x-con');if(con!==null)$('ch').textContent=`Nhuôm còn ${con} câu hôm nay.`;
+  if(!r.ok){loi=(await r.json().catch(()=>({}))).loi||'ai'}else{const con=r.headers.get('x-con'),xd=r.headers.get('x-dung');if(xd!==null){const n=xd.split(',').filter(Boolean).map(Number);o=o.filter(i=>n.includes(i))}if(con!==null)$('ch').textContent=`Nhuôm còn ${con} câu hôm nay.`;
    const R=r.body.getReader(),dc=new TextDecoder();let b='';const an=l=>{if(!l.startsWith('data:'))return;const x=l.slice(5).trim();if(!x||x==='[DONE]')return;try{const j=JSON.parse(x),c=j.choices?.[0]?.delta?.content??(j.choices?j.choices[0]?.text:j.response);if(typeof c==='string')t+=c}catch{}};
-   for(;;){const{done,value}=await R.read();b+=done?dc.decode():dc.decode(value,{stream:true});const l=b.split('\n');b=done?'':l.pop();l.forEach(an);if(t){e.textContent=dinh(t.replace(/\*\*/g,'').trimStart());const L=$('log');if(L.scrollHeight-L.scrollTop-L.clientHeight<160)cuon()}if(done)break}
+   for(;;){const{done,value}=await R.read();b+=done?dc.decode():dc.decode(value,{stream:true});const l=b.split('\n');b=done?'':l.pop();l.forEach(an);if(t){e.textContent=dinh(t.replace(/\*/g,'').trimStart());const L=$('log');if(L.scrollHeight-L.scrollTop-L.clientHeight<160)cuon()}if(done)break}
    if(!t.trim())loi='ai'}}
  catch{loi=t?'dut':'mang'}
- if(loi&&!t){e.textContent=(LOI[loi]||'Dì đang bị nghẹn, chưa trả lời được. Nhuôm thử lại sau chút nha.')+(o.length?' Trong lúc chờ, đọc mấy đoạn này đỡ:':'')}else cu.push({ai:0,chu:h},{ai:1,chu:dinh(t)});
+ if(loi&&!t){e.textContent=(LOI[loi]||'Dì đang bị nghẹn, chưa trả lời được. Nhuôm thử lại sau chút nha.')+(o.length?' Trong lúc chờ, đọc mấy đoạn này đỡ:':'')}else cu.push({ai:0,chu:h},{ai:1,chu:dinh(t.replace(/\*/g,''))});
  trich(o,!!loi);ban=false;$('gui').disabled=false;cuon()}
 $('f').onsubmit=e=>{e.preventDefault();const h=$('q').value.trim();if(!h||ban)return;$('q').value='';$('q').style.height='';hoi(h)};
 $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('f').requestSubmit()}};$('q').oninput=e=>{e.target.style.height='48px';e.target.style.height=Math.min(140,e.target.scrollHeight)+'px'};

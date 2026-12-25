@@ -17,7 +17,7 @@ dialog{border:0;border-radius:20px;background:var(--s1);color:var(--text);paddin
 <dialog id="tuoi" aria-labelledby="tt18"><h2 id="tt18">Nhuôm đủ 18 tuổi chưa?</h2><p>Trang này có lời tục, chuyện người lớn và lời châm chọc gắt theo kiểu Quán Bựa. Chưa đủ 18 tuổi thì mời qua nghe nhạc.</p><button id="du">Tôi đủ 18 tuổi, cho vào</button><button id="chua">Chưa đủ, đưa tôi qua trang nhạc</button></dialog>
 <nav aria-label="Trang"><a href="./">Nhạc</a><a href="coin.html">Coin</a><a href="chat.html" aria-current="page">Chat</a><button id="nh">Bật nhạc</button></nav>
 <div id="log" aria-live="polite"><h1>Chat với Dì Nhựa</h1>
-<p class="soft">Dì Nhựa là AI, có thể nói sai, và không phải An Hoàng Trung Tướng. Lời lẽ kiểu Quán Bựa nên trang dành cho người từ 18 tuổi. Câu chat được gửi tới Cloudflare để AI trả lời, đừng gửi thông tin riêng.</p>
+<p class="soft">Dì Nhựa là AI, có thể nói sai, và không phải An Hoàng Trung Tướng. Lời lẽ kiểu Quán Bựa nên trang dành cho người từ 18 tuổi. Câu chat được gửi tới Cloudflare và Google để AI trả lời, Google có thể xem lại để cải thiện AI, nên đừng gửi thông tin riêng.</p>
 <div class="go" id="go"></div></div>
 <form id="f"><textarea id="q" rows="1" maxlength="600" placeholder="Hỏi Dì Nhựa…" aria-label="Câu hỏi"></textarea><button id="gui">Gửi</button></form>
 <div id="ft"><span id="tt">Đang mở kho bài…</span> <span id="ch"></span></div>
@@ -56,7 +56,7 @@ function trich(o,mo){if(!o.length)return;const d=document.createElement('details
 const LOI={het_luot:'Hôm nay Nhuôm hỏi hết lượt rồi, mai quay lại nha.',het_ngay:'Hôm nay Dì hết hơi rồi hehe, 7 giờ sáng mai có lại.'};
 async function hoi(h){if(ban||!h)return;ban=true;$('gui').disabled=true;$('go').hidden=true;them('n',h);let o=tim(h);const e=them('d','…');cuon();let t='',loi='';
  try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({hoi:h,trich:o,cu:cu.slice(-4),may})});
-  if(!r.ok){loi=(await r.json().catch(()=>({}))).loi||'ai'}else{const con=r.headers.get('x-con'),xd=r.headers.get('x-dung');if(xd!==null){const n=xd.split(',').filter(Boolean).map(Number);o=o.filter(i=>n.includes(i))}if(con!==null)$('ch').textContent=`Nhuôm còn ${con} câu hôm nay.`;
+  if(!r.ok){loi=(await r.json().catch(()=>({}))).loi||'ai'}else{if(location.search.includes('thu'))$('ft').title=r.headers.get('x-may')||'';const con=r.headers.get('x-con'),xd=r.headers.get('x-dung');if(xd!==null){const n=xd.split(',').filter(Boolean).map(Number);o=o.filter(i=>n.includes(i))}if(con!==null)$('ch').textContent=`Nhuôm còn ${con} câu hôm nay.`+($('ft').title?` Máy: ${$('ft').title}`:'');
    const R=r.body.getReader(),dc=new TextDecoder();let b='';const an=l=>{if(!l.startsWith('data:'))return;const x=l.slice(5).trim();if(!x||x==='[DONE]')return;try{const j=JSON.parse(x),c=j.choices?.[0]?.delta?.content??(j.choices?j.choices[0]?.text:j.response);if(typeof c==='string')t+=c}catch{}};
    for(;;){const{done,value}=await R.read();b+=done?dc.decode():dc.decode(value,{stream:true});const l=b.split('\n');b=done?'':l.pop();l.forEach(an);if(t){e.textContent=dinh(t.replace(/\*/g,'').trimStart());const L=$('log');if(L.scrollHeight-L.scrollTop-L.clientHeight<160)cuon()}if(done)break}
    if(!t.trim())loi='ai'}}
@@ -70,7 +70,7 @@ $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventD
 let au=null,bi=-1;const bai=()=>{bi=(bi+1)%8;au.src=`song${bi+1}.mp3`;au.play().then(()=>$('nh').textContent='Dừng: '+NHAC[bi]).catch(()=>$('nh').textContent='Bật nhạc')};
 $('nh').onclick=()=>{if(!au){au=new Audio();au.volume=.5;au.onended=bai;bi=Math.floor(Math.random()*8)-1;return bai()}if(au.paused){au.play();$('nh').textContent='Dừng: '+NHAC[bi]}else{au.pause();$('nh').textContent='Bật nhạc'}};
 // Mở chat.html?thu để so hai bộ não AI
-if(location.search.includes('thu')){const s=document.createElement('select');s.setAttribute('aria-label','Bộ não');s.innerHTML='<option value="0">Gemma 4</option><option value="1">SEA-LION</option>';s.onchange=()=>{may=+s.value;cu=[]};$('ft').append(s)}
+if(location.search.includes('thu')){const s=document.createElement('select');s.setAttribute('aria-label','Bộ não');s.innerHTML='<option value="0">Gemini 3.5 Flash-Lite</option><option value="3">Gemini 3.8 Flash</option><option value="1">Gemma 4</option>';s.onchange=()=>{may=+s.value;cu=[]};$('ft').append(s)}
 const vao=()=>mo().catch(()=>$('tt').textContent='Chưa mở được kho bài, Dì vẫn trả lời được nhưng không có trích dẫn.');
 // ---- cửa 18+: chưa bấm thì chưa tải kho, chưa thấy trang
 let du=false;try{du=localStorage.getItem('du18')==='1'}catch{}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dòng tiền top 100 coin</title>
+<meta name="description" content="Coin nào đang bị mua gấp, coin nào đang bị xả. Số liệu công khai từ Binance.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#0f1011;--s1:#1b1e23;--s2:#272b33;--gold:#f5a623;--text:#edeae3;--soft:#a3a9b3;--up:#4fd48a;--dn:#ff7d6b;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+button,input{font:inherit;color:inherit;background:var(--s2);border:0;border-radius:10px;min-height:44px;padding:0 14px}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}a{color:var(--gold)}
+nav{display:flex;gap:6px;padding:12px 16px;max-width:1180px;margin:auto}nav a{padding:9px 16px;border-radius:20px;text-decoration:none;color:var(--soft)}nav a[aria-current]{background:var(--s2);color:var(--text);font-weight:600}
+main{max-width:1180px;margin:auto;padding:4px 16px 48px}h1{font-size:clamp(26px,5vw,38px);line-height:1.12;margin:8px 0 4px;text-wrap:balance}.soft{color:var(--soft);font-size:14px;margin:0}
+.up{color:var(--up)}.dn{color:var(--dn)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.row button[aria-pressed=true]{background:var(--gold);color:#1a1408;font-weight:600}#q{flex:1 1 150px;max-width:260px;font-size:16px}
+#sum{background:var(--s1);border-radius:14px;padding:16px;margin:12px 0}#sum p{margin:0}#say{font-size:19px;font-weight:600;line-height:1.35}
+#split{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:12px 0 6px;background:var(--s2)}#split i{display:block;background:var(--up)}#split i+i{background:var(--dn)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}.two b{display:block;font-size:14px;margin-bottom:4px}.chip{display:inline-block;background:var(--s2);border-radius:8px;padding:4px 9px;margin:0 5px 5px 0;font-size:14px;min-height:0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{position:sticky;top:0;background:var(--bg);z-index:1;padding:0;text-align:right}th button{background:none;min-height:44px;padding:0 6px;color:var(--soft);font-size:14px;width:100%;text-align:inherit}th[aria-sort] button{color:var(--gold)}
+th:nth-child(2),td:nth-child(2){text-align:left}td{padding:10px 6px;text-align:right;border-top:1px solid #24272d;white-space:nowrap}td:first-child{color:var(--soft);width:38px}tbody tr{cursor:pointer}tbody tr:hover{background:var(--s1)}
+td b{display:block;line-height:1.2}td small{color:var(--soft);display:block;overflow:hidden;text-overflow:ellipsis;max-width:150px}.bar{display:inline-block;width:110px;height:10px;background:linear-gradient(90deg,transparent 49.5%,#555 49.5% 50.5%,transparent 50.5%);position:relative;vertical-align:middle}.bar i{position:absolute;top:0;height:10px;border-radius:2px}
+.det td{cursor:default;padding:10px 6px 18px;white-space:normal;text-align:left}.det svg{width:100%;height:230px;display:block}.det text{fill:var(--soft);font-size:12px}
+@media(max-width:680px){.h{display:none}.two{grid-template-columns:1fr}td,th button{padding-inline:4px}td small{max-width:84px}td{font-size:15px}}
+</style></head><body>
+<nav aria-label="Trang"><a href="./">Nhạc</a><a href="coin.html" aria-current="page">Coin</a></nav>
+<main>
+<h1>Tiền đang vào hay ra coin nào?</h1><p class="soft">100 coin vốn hoá lớn nhất có cặp USDT trên Binance <span id="upd"></span></p>
+<div class="row"><span id="tf" class="row" style="margin:0"></span><input id="q" type="search" placeholder="Tìm coin" aria-label="Tìm coin"></div>
+<section id="sum" aria-live="polite"><p id="say">Đang lấy danh sách coin…</p><div id="split"><i></i><i></i></div><p class="soft" id="cnt"></p><div class="two"><div><b>Được mua gấp nhất</b><span id="tb"></span></div><div><b>Bị xả mạnh nhất</b><span id="ts"></span></div></div></section>
+<table><thead><tr id="hd"></tr></thead><tbody id="bd"></tbody></table>
+<p class="soft" style="margin-top:18px;max-width:70ch">“Ròng” là tiền mua chủ động trừ tiền bán chủ động: bên nào chịu khớp ngay thì bên đó đang nôn nóng hơn. Đây không phải tiền nạp hay rút khỏi sàn, muốn xem cái đó thì qua <a href="https://www.coinglass.com/exchange-netflow/DOGE">CoinGlass</a>. Chỉ tính Binance spot, cặp USDT. Danh sách vốn hoá lấy từ CoinGecko, đã bỏ stablecoin và token bọc. Không phải lời khuyên mua bán.</p>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),B='https://data-api.binance.vision/api/v3/',SKIP=new Set('U USD USDT USDC USDE DAI FDUSD TUSD USDS PYUSD USD1 USDD BUSD FRAX USDP GUSD EURC RLUSD USDX USD0 USDTB BFUSD SUSDE SUSDS USDF USDG USDO USYC BUIDL OUSG USTB GHO CRVUSD LUSD DOLA AUSD USDB USDL EURT EURS WBTC WETH STETH WSTETH WEETH EETH CBBTC CBETH WBETH RETH METH JITOSOL JUPSOL BSC-USD LBTC SOLVBTC SOLVBTC.BBN CLBTC BTCB WBNB EZETH RSETH MSOL BNSOL LSETH OSETH TBTC FBTC SAVAX STKAAVE WTRX WAVAX WSOL WHYPE KHYPE STHYPE BBTC UNIBTC ENZOBTC PUMPBTC SWETH ETHX OETH RSWETH'.split(' '));
+const KH=[['24 giờ','15m',96],['7 ngày','1h',168],['30 ngày','4h',180]],COT=[['hang','#','h'],['ma','Coin',''],['gia','Giá','h'],['doi','% giá',''],['rong','Ròng (USDT)',''],['tl','% tiền khớp',''],['_','Mua / xả','h']];
+let k=0,ds=[],sx='hang',xuoi=1,mo=null,luot=0,nguon='';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),vn=(v,n)=>v.toLocaleString('vi-VN',{minimumFractionDigits:n,maximumFractionDigits:n});
+const tien=v=>{const a=Math.abs(v),[d,u,n]=a>=1e9?[1e9,' tỷ',2]:a>=1e6?[1e6,' tr',1]:a>=1e3?[1e3,' k',0]:[1,'',0];return(v<0?'−':'+')+vn(a/d,n)+u},pt=(v,n=1)=>(v<0?'−':'+')+vn(Math.abs(v),n)+'%';
+const gia=v=>v>=1000?vn(v,0):v>=10?vn(v,2):v>=1?vn(v,3):v>=.001?vn(v,5):vn(v,8),mau=v=>v<0?'dn':'up';
+const gio=t=>new Date(t).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const lay=async u=>{const r=await fetch(u);if(r.status===429||r.status===418)throw Error('gọi nhiều quá, chờ vài phút');if(!r.ok)throw Error('lỗi '+r.status);return r.json()};
+const kho={get(){try{const x=JSON.parse(localStorage.getItem('coin100'));return x&&Date.now()-x.t<216e5?x.d:null}catch{return null}},set(d){try{localStorage.setItem('coin100',JSON.stringify({t:Date.now(),d}))}catch{}}};
+async function danhSach(){const cu=kho.get();if(cu)return cu;
+ const t=(await lay(B+'ticker/24hr?type=MINI')).filter(x=>/^[A-Z0-9]{1,15}USDT$/.test(x.symbol)&&+x.quoteVolume>0),m=new Map(t.map(x=>[x.symbol.slice(0,-4),x]));let r=[];
+ try{const g=await lay('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1');
+  for(const c of g){const s=c.symbol.toUpperCase(),x=m.get(s);if(!x||SKIP.has(s)||r.some(y=>y.ma===s))continue;const p=+x.lastPrice;if(!c.current_price||Math.abs(p/c.current_price-1)>.15)continue;r.push({hang:r.length+1,ma:s,ten:c.name})}
+  r=r.slice(0,100);if(r.length<20)throw 0;kho.set(r)}
+ catch{nguon=' (xếp theo khối lượng 24 giờ, vì CoinGecko đang bận)';r=[...m].filter(([s])=>!SKIP.has(s)).sort((a,b)=>b[1].quoteVolume-a[1].quoteVolume).slice(0,100).map(([s],i)=>({hang:i+1,ma:s,ten:''}))}
+ return r}
+async function tai(){const me=++luot,[,i,n]=KH[k];try{if(!ds.length)ds=await danhSach();if(me!==luot)return;
+ let j=0,xong=0,hong=0,dung='';const moi=ds.map(c=>({hang:c.hang,ma:c.ma,ten:c.ten}));
+ const tho=async()=>{while(j<moi.length&&me===luot&&!dung){const c=moi[j++];try{const a=await lay(`${B}klines?symbol=${c.ma}USDT&interval=${i}&limit=${n}`);c.n=a.map(x=>({t:x[0],g:+x[4],v:+x[7],r:2*x[10]-x[7]}));c.gia=c.n.at(-1).g;c.doi=(c.gia/a[0][1]-1)*100;c.rong=c.n.reduce((s,x)=>s+x.r,0);c.v=c.n.reduce((s,x)=>s+x.v,0);c.tl=c.v?c.rong/c.v*100:0}catch(e){hong++;if(/chờ/.test(e.message))dung=e.message}
+  xong++;if(me===luot&&!ds.some(x=>x.n))$('say').textContent=`Đang tính ${xong}/${moi.length} coin…`}};
+ await Promise.all(Array.from({length:8},tho));if(me!==luot)return;const co=moi.filter(c=>c.n);if(!co.length)throw Error(dung||'không coin nào có số liệu');
+ ds=moi;ds.forEach(c=>c.k=k);$('upd').textContent=`${nguon} · cập nhật ${new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}${hong?` · ${hong} coin chưa lấy được`:''}`;tom(co);ve()}
+ catch(e){if(me===luot)$('say').textContent=`Chưa lấy được số liệu (${e.message}). Trang sẽ tự thử lại.`}}
+function tom(c){const m=c.filter(x=>x.rong>0).length,t=c.length,r=c.reduce((s,x)=>s+x.rong,0),len=c.filter(x=>x.doi>0).length;
+ $('say').textContent=`${KH[k][0]} qua: ${m} coin được mua ròng, ${t-m} coin bị bán ròng.`;
+ $('split').children[0].style.width=m/t*100+'%';$('split').children[1].style.width=(1-m/t)*100+'%';$('cnt').textContent=`Cộng cả ${t} coin: ${tien(r)} USDT. ${len} coin tăng giá, ${t-len} coin giảm hoặc đứng yên.`;
+ const s=[...c].sort((a,b)=>b.tl-a.tl),chip=x=>`<button class="chip" data-c="${esc(x.ma)}">${esc(x.ma)} <span class="${mau(x.tl)}">${pt(x.tl)}</span></button>`;$('tb').innerHTML=s.filter(x=>x.tl>0).slice(0,5).map(chip).join('')||'Không có';$('ts').innerHTML=s.filter(x=>x.tl<0).slice(-5).reverse().map(chip).join('')||'Không có'}
+function ve(){$('hd').innerHTML=COT.map(([c,t,h])=>`<th class="${h}" ${c===sx?`aria-sort="${xuoi>0?'ascending':'descending'}"`:''}>${c==='_'?`<button tabindex="-1">${t}</button>`:`<button data-s="${c}">${t}${c===sx?(xuoi>0?' ↑':' ↓'):''}</button>`}</th>`).join('');
+ const q=$('q').value.trim().toLowerCase(),r=ds.filter(c=>c.n&&(!q||c.ma.toLowerCase().includes(q)||c.ten.toLowerCase().includes(q))).sort((a,b)=>(typeof a[sx]==='string'?a[sx].localeCompare(b[sx]):a[sx]-b[sx])*xuoi);
+ $('bd').innerHTML=r.map(c=>{const w=Math.min(50,Math.abs(c.tl)*2.5);return `<tr data-c="${esc(c.ma)}" tabindex="0" aria-expanded="${mo===c.ma}"><td class="h">${c.hang}</td><td><b>${esc(c.ma)}</b><small>${esc(c.ten)}</small></td><td class="h">${gia(c.gia)}</td><td class="${mau(c.doi)}">${pt(c.doi)}</td><td class="${mau(c.rong)}">${tien(c.rong)}</td><td class="${mau(c.tl)}">${pt(c.tl)}</td><td class="h"><span class="bar"><i style="width:${w}%;background:var(--${mau(c.tl)});${c.tl<0?'right':'left'}:50%"></i></span></td></tr>${mo===c.ma?`<tr class="det"><td colspan="7"><svg></svg><p class="soft">Cột là tiền ròng, đường vàng là giá ${esc(c.ma)} (${gia(c.gia)} USDT). ${batThuong(c)}</p></td></tr>`:''}`}).join('')||(ds.some(c=>c.n)?'<tr><td colspan="7" style="text-align:left">Không có coin nào khớp.</td></tr>':'');bieuDo()}
+function batThuong(c){const d=c.n.slice(0,-1),m=d.reduce((s,x)=>s+x.r,0)/d.length,sd=Math.sqrt(d.reduce((s,x)=>s+(x.r-m)**2,0)/d.length)||1,b=d.reduce((a,x)=>Math.abs(x.r-m)>Math.abs(a.r-m)?x:a),z=Math.abs(b.r-m)/sd;return z>=3?`Bất thường nhất lúc ${gio(b.t)}: ${b.r<0?'bán':'mua'} ròng ${tien(b.r)} USDT, lệch ${vn(z,1)} lần.`:'Không có lúc nào bất thường.'}
+function bieuDo(){const s=document.querySelector('.det svg'),c=ds.find(x=>x.ma===mo);if(!s||!c||!c.n)return;const W=s.clientWidth,H=230,R=64,n=c.n,w=(W-R)/n.length,mx=Math.max(...n.map(x=>Math.abs(x.r)))||1,lo=Math.min(...n.map(x=>x.g)),hi=Math.max(...n.map(x=>x.g)),y0=160,bh=46,yp=v=>10+(hi-v)/((hi-lo)||1)*88;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=n.map((x,i)=>{const h=Math.abs(x.r)/mx*bh;return `<rect x="${i*w}" y="${x.r<0?y0:y0-h}" width="${Math.max(1,w-1)}" height="${Math.max(.5,h)}" fill="var(--${mau(x.r)})"/>`}).join('')+`<polyline fill="none" stroke="var(--gold)" stroke-width="2" points="${n.map((x,i)=>`${((i+.5)*w).toFixed(1)},${yp(x.g).toFixed(1)}`).join(' ')}"/><text x="${W-R+6}" y="14">${gia(hi)}</text><text x="${W-R+6}" y="100">${gia(lo)}</text><text x="${W-R+6}" y="${y0-bh+10}">${tien(mx)}</text><text x="${W-R+6}" y="${y0+bh}">${tien(-mx)}</text><text x="0" y="${H-3}">${gio(n[0].t)}</text><text x="${W-R}" y="${H-3}" text-anchor="end">${gio(n.at(-1).t)}</text>`}
+const bat=m=>{mo=mo===m?null:m;ve()};
+$('tf').innerHTML=KH.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===k}">${x[0]}</button>`).join('');
+$('tf').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;k=+i;[...$('tf').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===k));$('say').textContent='Đang tính…';ds=ds.map(({hang,ma,ten})=>({hang,ma,ten}));ve();tai()};
+$('hd').onclick=e=>{const s=e.target.dataset.s;if(!s)return;if(s===sx)xuoi=-xuoi;else{sx=s;xuoi=s==='hang'||s==='ma'?1:-1}ve()};$('q').oninput=ve;
+$('bd').onclick=e=>{const r=e.target.closest('tr[data-c]');if(r)bat(r.dataset.c)};$('bd').onkeydown=e=>{const r=e.target.closest('tr[data-c]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const m=r.dataset.c;bat(m);document.querySelector(`tr[data-c="${m}"]`)?.focus()}};
+$('sum').onclick=e=>{const m=e.target.closest('[data-c]')?.dataset.c;if(!m)return;$('q').value='';mo=m;ve();document.querySelector(`tr[data-c="${m}"]`)?.scrollIntoView({block:'center'})};
+let rong0=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rong0){rong0=innerWidth;bieuDo()}});
+ve();tai();setInterval(()=>{if(!document.hidden)tai()},180000);
+}
+</script></body></html>
